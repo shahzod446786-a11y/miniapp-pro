@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+</head>
+
+<body style="background:#0f172a;color:white;text-align:center;font-family:sans-serif">
+
+<h2 id="title">🔐 CAPTCHA</h2>
+<div id="app"></div>
+
+<script>
+const tg = window.Telegram.WebApp;
+tg.expand();
+
+let a = Math.floor(Math.random()*9)+1;
+let b = Math.floor(Math.random()*9)+1;
+let answer = a + b;
+
+function renderCaptcha(){
+    document.getElementById("app").innerHTML = `
+        <p>${a} + ${b} = ?</p>
+        <input id="cap">
+        <br><br>
+        <button onclick="checkCaptcha()">Tekshir</button>
+    `;
+}
+
+function checkCaptcha(){
+    if(document.getElementById("cap").value == answer){
+        checkSub();
+    } else {
+        alert("❌ Xato");
+    }
+}
+
+function checkSub(){
+    fetch("/check_sub", {
+        method:"POST",
+        headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({
+            user_id: tg.initDataUnsafe.user.id
+        })
+    })
+    .then(r=>r.json())
+    .then(d=>{
+        if(d.status){
+            renderID();
+        } else {
+            document.getElementById("app").innerHTML = `
+                <p>❗ Kanalga obuna bo‘ling</p>
+                <a href="https://t.me/UZVIN77">Kanalga o‘tish</a>
+            `;
+        }
+    });
+}
+
+function renderID(){
+    document.getElementById("title").innerText = "📩 ID yubor";
+
+    document.getElementById("app").innerHTML = `
+        <input id="id" placeholder="ID yoz">
+        <br><br>
+        <button onclick="sendID()">Yubor</button>
+    `;
+}
+
+function sendID(){
+    fetch("/send", {
+        method:"POST",
+        headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({
+            user_id: tg.initDataUnsafe.user.id,
+            id: document.getElementById("id").value
+        })
+    })
+    .then(r=>r.json())
+    .then(d=>alert(d.message));
+}
+
+renderCaptcha();
+</script>
+
+</body>
+</html>
